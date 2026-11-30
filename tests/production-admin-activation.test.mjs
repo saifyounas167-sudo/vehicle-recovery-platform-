@@ -52,7 +52,10 @@ test("API delegates role mutation to the one-time server-side RPC only", () => {
 });
 
 test("database RPC is service-role-only and independently pins the account", () => {
-  assert.match(migration, /auth\.jwt\(\)\s*->>\s*'role'\s*<>\s*'service_role'/);
+  assert.match(
+    migration,
+    /COALESCE\s*\(\s*auth\.jwt\(\)\s*->>\s*'role'\s*,\s*''\s*\)\s*<>\s*'service_role'/,
+  );
   assert.match(migration, /auth\.users/);
   assert.match(migration, /email_confirmed_at/);
   assert.match(migration, /saifyounas112@gmail\.com/);
