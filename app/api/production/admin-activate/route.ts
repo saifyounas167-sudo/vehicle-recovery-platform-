@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       error: authError,
     } = await auth.auth.getUser();
 
-    if (authError || !isPinnedProductionAdmin(user)) {
+    if (authError || !user || !isPinnedProductionAdmin(user)) {
       return fail("Not authorized", 403);
     }
 
