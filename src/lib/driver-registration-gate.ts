@@ -1,0 +1,7 @@
+import {isIsolatedMarketplaceStaging} from "./marketplace-staging";
+const STAGING="https://ozphvosiqbzvkthlppkd.supabase.co";
+const PRODUCTION="https://eosrparfgrycdnykekcn.supabase.co";
+export function isDriverRegistrationPreview():boolean{return process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/driver-marketplace-mainline-integration";}
+export function driverRegistrationChecks(){const e=process.env,k=e.SUPABASE_SERVICE_ROLE_KEY,p=e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;return {preview:isDriverRegistrationPreview(),optIn:e.DRIVER_REGISTRATION_STAGING_ENABLED==="enabled",stagingUrl:e.NEXT_PUBLIC_SUPABASE_URL===STAGING,pinnedStaging:e.STAGING_SUPABASE_URL===STAGING,productionSeparated:e.PRODUCTION_SUPABASE_URL===PRODUCTION,serviceKeyPresent:!!k&&k===e.STAGING_SUPABASE_SERVICE_ROLE_KEY&&!k.startsWith("sb_publishable_"),publishablePresent:!!p&&!p.startsWith("sb_secret_")};}
+export async function isDriverRegistrationEnabled():Promise<boolean>{const c=driverRegistrationChecks();if(!Object.values(c).every(Boolean))return false;try{const [p,s]=await Promise.all([process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY!].map(key=>fetch(STAGING+"/auth/v1/settings",{headers:{apikey:key},cache:"no-store",signal:AbortSignal.timeout(4500)})));return p.ok&&s.ok;}catch{return false;}}
+export const isDriverMarketplaceWritesEnabled=()=>isIsolatedMarketplaceStaging();
