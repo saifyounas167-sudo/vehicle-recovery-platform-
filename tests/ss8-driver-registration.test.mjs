@@ -21,7 +21,7 @@ test("SS8 cannot self-approve or overwrite approved profile",()=>{
  assert.equal(Number(stateGuard[3]),409,"blocked application states must return Conflict");
 
  // Both a new profile and an editable existing profile can only be written as pending.
- const existingUpdate=s.match(/\.update\(\{\.\.\.values,approval_status:"([^"]+)"\}\)\.eq\("id",user\.id\)\.eq\("approval_status",current\.approval_status"\)/);
+ const existingUpdate=s.match(/\.update\(\{\.\.\.values,approval_status:"([^"]+)"\}\)\.eq\("id",user\.id\)\.eq\("approval_status",current\.approval_status\)/);
  assert.ok(existingUpdate,"existing profile update must compare-and-set the previously read approval state");
  assert.equal(existingUpdate[1],"pending","self-service updates must never grant approval");
  const newInsert=s.match(/\.insert\(\{\.\.\.values,approval_status:"([^"]+)"\}\)/);
